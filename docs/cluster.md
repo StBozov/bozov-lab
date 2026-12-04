@@ -24,6 +24,8 @@ Everything about the 4-node Raspberry Pi 5 k3s cluster itself — hardware, acce
 
 All 4 IPs are DHCP reservations by MAC on the TP-Link router (Address Reservation page) — fixed.
 
+Time: the router hands out the time server `139.78.100.163` over DHCP, and it does not answer the nodes, so on 2026-12-04 the workers were 11h42m behind. Every node now also has `/etc/systemd/timesyncd.conf.d/ntp.conf` with `NTP=ntp.ubuntu.com`, set by hand, and syncs from it. Add the same file to any new or rebuilt node. Check with `timedatectl show -p NTPSynchronized`.
+
 ## How to connect
 
 Passwordless SSH (ed25519 key, no passphrase) + passwordless sudo for user `stbozov` on all 4 nodes. The private key lives only on the administering Windows machine (`~/.ssh/id_ed25519`) — never in this repo.

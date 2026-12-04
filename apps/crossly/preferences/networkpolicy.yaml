@@ -1,0 +1,66 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-traefik-to-preferences
+  namespace: crossly
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crossly-preferences
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-preferences-egress
+  namespace: crossly
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crossly-preferences
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crossly-preferences-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crossly-auth
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-preferences-to-postgres
+  namespace: crossly
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crossly-preferences-postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crossly-preferences
+      ports:
+        - protocol: TCP
+          port: 5432

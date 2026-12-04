@@ -19,13 +19,14 @@ The namespace, quota, limit range, network policies, the Flux sync, the UI, Pref
 | Ingress host | The product manifests default to `crossly.localhost`. Each Flux Kustomization overrides it to `crossly.bozov-lab.com` with a patch: the UI's targets its Ingress `crossly`, Preferences' targets every Ingress in its artifact. Traefik routes `/api/v1/preferences` to Preferences and everything else to the UI |
 | Images | `ghcr.io/textyly/crossly-<service>`, public, tagged `main-<short-sha>-<unix-timestamp>` (these exist already) |
 | Flux | One `OCIRepository` and one `Kustomization` per service, each following `ghcr.io/textyly/crossly-<service>-manifests`, tag `main`, every 2 minutes, anonymously (public packages, no credentials), applied as ServiceAccount `flux-apply` with prune and health wait on. UI: `OCIRepository` `crossly-ui`, `Kustomization` `crossly`. Preferences: both named `crossly-preferences`. Each service's CI publishes its artifact with each image, so a merge to `main` goes live within a few minutes |
-| Secrets | Created with `kubectl` in `crossly`, values generated on `control` and never shown or committed. To back one up, read it with `kubectl` and keep it in a password manager. `crossly-preferences-postgres`: `POSTGRES_PASSWORD` (superuser, operator only), `PREFERENCES_PASSWORD` (the app user). `crossly-preferences`: `DATABASE_URL`, the app user's connection to `crossly-preferences-postgres:5432/preferences` |
-| Databases | Lab-owned, applied by hand from `apps/crossly/`, never through Flux, because pruning could delete a database and its data. One server per service. Preferences: StatefulSet `crossly-preferences-postgres` (`apps/crossly/preferences-postgres.yaml`), Postgres 19 pinned by digest, one 1 GiB Longhorn volume, running as user 70. On first start an init script creates the app user `preferences`, owner of the database `preferences`; the service's own migrations create everything inside it |
+| Secrets | Created with `kubectl` in `crossly`, values generated on `control` and never committed. Kubernetes Secrets are the only store: there is no secret manager, and k3s does not encrypt them at rest. To back one up, read it (see below) and keep it in a password manager. `crossly-preferences-postgres`: `POSTGRES_PASSWORD` (superuser, operator only), `PREFERENCES_PASSWORD` (the app user). `crossly-preferences`: `DATABASE_URL`, the app user's connection to `crossly-preferences-postgres:5432/preferences` |
+| Databases | Lab-owned, applied by hand from `apps/crossly/`, never through Flux, because pruning could delete a database and its data. One server per service. Preferences: StatefulSet `crossly-preferences-postgres` (`apps/crossly/preferences/postgres.yaml`), Postgres 19 pinned by digest, one 1 GiB Longhorn volume, running as user 70. On first start an init script creates the app user `preferences`, owner of the database `preferences`; the service's own migrations create everything inside it |
 | Network | Default-deny plus, per service: Traefik to the service's port 8080; the service to its own database; the database accepting only its service. Preferences may also call Auth (`crossly-auth`, port 8080) once Auth exists |
 
 ## Where things live
 
-- This repository, `apps/crossly/`: the namespace, quota, limit range, network policies, the databases and the Flux wiring.
+- This repository, `apps/crossly/`: what all services share, namely the namespace, quota, limit range, the default-deny and DNS rules and the `flux-apply` permissions.
+- This repository, `apps/crossly/<service>/` (`ui/`, `preferences/`): one folder per service with its network rules, its database if it has one, and its Flux wiring. A new service gets a new folder, listed in `apps/crossly/kustomization.yaml`.
 - Each service's repository, `deploy/k8s/`: its Deployment, Service, Ingress and non-secret settings, published as its manifest artifact.
 
 ## Lab-side work per service
@@ -53,3 +54,23 @@ curl -I https://crossly.bozov-lab.com/
 ```
 
 The cluster is powered off between sessions; if it does not answer, the state above is unverified (see `docs/cluster.md`).
+
+## Reading a secret
+
+The user may ask an AI agent for a secret value. Read it only when the user asks for that value, show it only in the reply to the user, and never write it to a file, a commit, a log or another service. The permission check may ask the user to approve the command first.
+
+```
+ssh control "kubectl -n crossly get secret <secret> -o jsonpath='{.data.<KEY>}' | base64 -d"
+```
+
+The Secrets and their keys are listed under Wiring above.
+
+## Connecting to a database from Windows
+
+Databases are not reachable from outside the cluster. Open an SSH tunnel through `control` and keep it running (a port-forward enters the pod directly, so the network rules do not block it):
+
+```
+ssh -L 15432:localhost:15432 control "kubectl -n crossly port-forward pod/crossly-preferences-postgres-0 15432:5432"
+```
+
+Then connect any Postgres client to `localhost:15432`, database `preferences`, user `preferences`, with the password `PREFERENCES_PASSWORD` from the Secret `crossly-preferences-postgres`.
