@@ -2,7 +2,7 @@
 
 One row per app. Check it before choosing a name, hostname, port or quota, and change it in the same commit as the app. Numbers are what was measured when the budget was set; re-check live state before relying on them.
 
-**Last confirmed against the live cluster: 2026-11-01** (update it whenever the live state is checked and the table still matches).
+**Last confirmed against the live cluster: 2026-12-04** (update it whenever the live state is checked and the table still matches).
 
 ## Capacity
 

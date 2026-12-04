@@ -1,0 +1,12 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: crossly-preferences
+  namespace: crossly
+  labels:
+    app.kubernetes.io/part-of: crossly
+spec:
+  interval: 2m
+  url: oci://ghcr.io/textyly/crossly-preferences-manifests
+  ref:
+    tag: main

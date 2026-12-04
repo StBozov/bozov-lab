@@ -11,3 +11,6 @@ resources:
   - rolebinding.yaml
   - ocirepository.yaml
   - flux-kustomization.yaml
+  - preferences-postgres.yaml
+  - preferences-ocirepository.yaml
+  - preferences-flux-kustomization.yaml
