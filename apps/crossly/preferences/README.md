@@ -38,7 +38,7 @@ ssh control "kubectl -n crossly logs crossly-preferences-postgres-0 --tail=30"
 
 It is reachable only through a tunnel.
 
-1. Open the tunnel and leave it running (keep the `-t`: without it `kubectl` stays on `control` after the connection closes and holds the port):
+1. Open the tunnel and leave it running:
 
 ```
 ssh -t -L 15432:localhost:15432 control "kubectl -n crossly port-forward pod/crossly-preferences-postgres-0 15432:5432"
@@ -50,9 +50,30 @@ ssh -t -L 15432:localhost:15432 control "kubectl -n crossly port-forward pod/cro
 ssh control "kubectl -n crossly get secret crossly-preferences-postgres -o jsonpath='{.data.PREFERENCES_PASSWORD}' | base64 -d" | Set-Clipboard
 ```
 
-3. Connect: server `localhost`, port `15432`, user `preferences`, database `preferences`, password from the clipboard. In VS Code use the PostgreSQL extension (`ms-ossdata.vscode-pgsql`), Add Connection; if it complains about SSL set SSL mode to `disable`.
+3. Connect with any Postgres client: server `localhost`, port `15432`, user and database `preferences`, password from the clipboard.
 
-`address already in use` from `kubectl` means a leftover tunnel on `control`: `ssh control "pkill -x kubectl"` (stops every `kubectl` running there). This is the live data; change nothing unless the user asks.
+#### In VS Code
+
+Uses the PostgreSQL extension from Microsoft (`ms-ossdata.vscode-pgsql`). Do steps 1 and 2 first.
+
+1. Click the PostgreSQL icon in the left bar, then **Add New Connection**.
+2. Fill in:
+
+| Field | Value |
+|---|---|
+| Server name | `localhost` |
+| Authentication type | Password |
+| User name | `preferences` |
+| Password | paste it, and tick **Save password** |
+| Database name | `preferences` |
+| Connection name | `lab-preferences` |
+| Under **Advanced**: Port | `15432` |
+| Under **Advanced**: SSL mode | `disable` |
+
+3. **Test Connection**, then **Save & Connect**.
+4. Right-click the connection, choose **New Query**, write SQL and run it with `Ctrl+Shift+E`.
+
+Next time the connection is already saved: open the tunnel and click it.
 
 ## Backup and restore
 
