@@ -1,0 +1,5 @@
+defaultSettings:
+  defaultDataPath: /mnt/nvme/longhorn
+  defaultReplicaCount: 2
+persistence:
+  defaultClassReplicaCount: 2

@@ -10,7 +10,7 @@ One row per app. Check it before choosing a name, hostname, port or quota, and c
 |---|---|---|
 | CPU | 12 cores | 3 workers with 4 each. `control` is tainted and runs no apps |
 | Memory | about 46.8 GiB | 3 workers with about 15.6 GiB allocatable each |
-| Storage | about 490 GB usable | Longhorn over the workers' NVMe drives, 2 replicas per volume (see `docs/cluster.md`) |
+| Storage | about 490 GB usable | Longhorn over the workers' NVMe drives, 2 replicas per volume (see [`cluster/longhorn`](../cluster/longhorn/README.md)) |
 
 **Budget rule:** keep the sum of app *requests* under about 65% of the CPU and memory totals, so the remaining two workers can still run everything if one fails. Keep app storage under about 80% of usable storage. Limits may overcommit; requests may not.
 
@@ -21,14 +21,14 @@ One row per app. Check it before choosing a name, hostname, port or quota, and c
 
 ## Apps
 
-This table is the single source for every app's quota. An app's own skill points here instead of repeating the numbers. Status `live` means it exists on the cluster now; `planned` means the allocation is reserved but nothing is applied yet.
+This table is the single source for every app's quota. An app's own `README.md` points here instead of repeating the numbers. Status `live` means it exists on the cluster now; `planned` means the allocation is reserved but nothing is applied yet.
 
-| App | Status | Namespace | Hostnames | NodePorts | CPU requests / limits | Memory requests / limits | Storage | Flux path | Skill |
-|---|---|---|---|---|---|---|---|---|---|
-| Platform | live | `longhorn-system`, `kube-system`, `cloudflare-tunnel`, `flux-system` | none (admin UIs on NodePorts) | 30219 (Longhorn), 30519 (Headlamp) | reserve 2.5 | reserve 6 GiB | n/a | n/a | `docs/cluster.md` |
-| Tunnel test page | live | `tunnel-test` | `test.bozov-lab.com` | none | 0.005 / none | 16 MiB / none | none | n/a | `docs/cloudflare-tunnel.md` |
-| Crossly | live | `crossly` | `crossly.bozov-lab.com` | none | 2 / 4 | 4 GiB / 8 GiB | 20 GiB in at most 6 PVCs; at most 30 pods | `apps/crossly` | `app-crossly` |
-| **Unallocated** | | | | | about 3.3 | about 20 GiB | about 370 GB | | |
+| App | Status | Namespace | Hostnames | NodePorts | CPU requests / limits | Memory requests / limits | Storage | Flux path | Components | Docs |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Platform | live | `longhorn-system`, `kube-system`, `cloudflare-tunnel`, `flux-system` | none (admin UIs on NodePorts) | 30219 (Longhorn), 30519 (Headlamp) | reserve 2.5 | reserve 6 GiB | n/a | n/a | n/a | `cluster/README.md` |
+| Tunnel test page | live | `tunnel-test` | `test.bozov-lab.com` | none | 0.005 / none | 16 MiB / none | none | n/a | n/a | `cluster/tunnel-test/README.md` |
+| Crossly | live | `crossly` | `crossly.bozov-lab.com` | none | 2 / 4 | 4 GiB / 8 GiB | 20 GiB in at most 6 PVCs; at most 30 pods | `apps/crossly` | `ui`, `preferences` | `apps/crossly/README.md` |
+| **Unallocated** | | | | | about 3.3 | about 20 GiB | about 370 GB | | | |
 
 ## Adding a row
 

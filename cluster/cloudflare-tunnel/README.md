@@ -1,12 +1,12 @@
-# Skill: Public access via Cloudflare Tunnel
+# Public access via Cloudflare Tunnel
 
-How cluster services get exposed to the public internet. For the cluster itself, see `docs/cluster.md`.
+How cluster services get exposed to the public internet. Cluster overview: [`../README.md`](../README.md).
 
-## Status at a glance
+## At a glance
 
-- ✅ **Domain**: `bozov-lab.com`, registered via Cloudflare Registrar (WHOIS Privacy, DNSSEC, Email Forwarding included). On Cloudflare's own DNS.
-- ✅ **Tunnel live and resilient**: named tunnel `bozov-lab`, `cloudflared` running 2 replicas in-cluster (anti-affinity across different workers, so one worker dying doesn't take the public path down). Survives a full power-cycle of the cluster automatically, no manual steps.
-- ✅ **Two live routes**: `crossly.bozov-lab.com` → Traefik (see skill `app-crossly`), and `test.bozov-lab.com` → a minimal `nginx` placeholder app (namespace `tunnel-test`, Deployment/Service both named `hello`). The test route is kept intentionally as a standing proof-of-life for the tunnel — don't delete it without replacing its route. Follow "Walkthrough" below to add a real app's route alongside them.
+- **Domain**: `bozov-lab.com`, registered via Cloudflare Registrar (WHOIS Privacy, DNSSEC, Email Forwarding included). On Cloudflare's own DNS.
+- **Tunnel**: named tunnel `bozov-lab`, reconnecting by itself after a power cycle.
+- **Routes**: `crossly.bozov-lab.com` → Traefik (see [`apps/crossly`](../../apps/crossly/README.md)), and `test.bozov-lab.com` → a minimal `nginx` placeholder app (namespace `tunnel-test`, Deployment/Service both named `hello`). The test route is kept intentionally as a standing proof-of-life for the tunnel — don't delete it without replacing its route. Follow "Walkthrough" below to add a real app's route alongside them.
 
 ## Why Cloudflare Tunnel (not a router port-forward)
 
@@ -43,7 +43,7 @@ Because the home IP is never referenced anywhere in this chain, **a changing pub
 
 **`cloudflared` deployment**: runs in-cluster, namespace `cloudflare-tunnel`.
 - Tunnel token stored as Kubernetes Secret `cloudflared-tunnel-token` (key `token`) — generated from the dashboard's install-command screen, **never committed to this repo**.
-- Plain `Deployment` (2 replicas, image `cloudflare/cloudflared` pinned by version tag and digest in `apps/cloudflare-tunnel/deployment.yaml`, args `tunnel --no-autoupdate run`, token injected via `TUNNEL_TOKEN` env var from the Secret) — not the official Helm chart, a minimal manifest is simpler and sufficient.
+- Plain `Deployment` (2 replicas, image `cloudflare/cloudflared` pinned by version tag and digest in `deployment.yaml`, args `tunnel --no-autoupdate run`, token injected via `TUNNEL_TOKEN` env var from the Secret) — not the official Helm chart, a minimal manifest is simpler and sufficient.
 - **2 replicas with pod anti-affinity** (`topologyKey: kubernetes.io/hostname`, preferred not required), spread across different workers — so a single node dying doesn't take the tunnel down with it.
 
 **Routing** (how a hostname gets mapped to an app): since `cloudflared` runs in token mode, routes are managed entirely from the Cloudflare dashboard, not a local config file — no redeploy needed to add/change a route.
@@ -66,7 +66,7 @@ What the response code means:
 | Code | Meaning | Where to look |
 |---|---|---|
 | `200` | Healthy | Normal operation |
-| `502` Bad Gateway | Cloudflare reached `cloudflared` fine, but it couldn't reach the backend app | Usually a DNS or app-availability problem inside the cluster. If `control` is down, CoreDNS (which runs there) goes with it — see `docs/cluster.md` → "Known limitation". Otherwise check the target app's pod/service. |
+| `502` Bad Gateway | Cloudflare reached `cloudflared` fine, but it couldn't reach the backend app | Usually a DNS or app-availability problem inside the cluster. If `control` is down, CoreDNS (which runs there) goes with it — see [`../README.md`](../README.md) → "Known limitation". Otherwise check the target app's pod/service. |
 | `530` | Cloudflare can't reach the tunnel at all | `cloudflared` isn't running anywhere reachable — check the cluster is up and the `cloudflared` deployment is healthy. |
 
 Deeper diagnosis when a route isn't healthy:
@@ -77,13 +77,13 @@ Deeper diagnosis when a route isn't healthy:
 
 ## Walkthrough: exposing an app publicly
 
-Deploying the app itself (namespace, quota, network policy, Service and Ingress, storage) is covered by the skill `lab-deploy-app`. Exposing it is adding one route; neither touches `cloudflared`.
+Deploying the app itself (namespace, quota, network policy, Service and Ingress, storage) is covered by [`apps/README.md`](../../apps/README.md). Exposing it is adding one route; neither touches `cloudflared`.
 
 ### Add the route
 
 1. Cloudflare dashboard → Networking → Tunnels → `bozov-lab` → **Routes** tab → **+ Add route** → **Published application**.
 2. Subdomain: the app's name (giving `<app>.bozov-lab.com`). Domain: `bozov-lab.com`.
-3. Service type `HTTP`. Service URL: the standard target is the ingress controller, `http://traefik.kube-system.svc.cluster.local:80`, and the app's Ingress matches the hostname. Keep the `http://` prefix. Crossly will be the first app to use this; the existing `test` route predates it and points straight at its Service.
+3. Service type `HTTP`. Service URL: the standard target is the ingress controller, `http://traefik.kube-system.svc.cluster.local:80`, and the app's Ingress matches the hostname. Keep the `http://` prefix. The `test` route predates this and points straight at its Service.
 4. Save.
 
 ### Verify
@@ -91,7 +91,3 @@ Deploying the app itself (namespace, quota, network policy, Service and Ingress,
 `curl -s -o /dev/null -w '%{http_code}\n' https://<app>.bozov-lab.com/` — expect `200`.
 
 **Troubleshooting `cloudflared` in-cluster**: `kubectl get pods -n cloudflare-tunnel -o wide` (is it Running, which node), `kubectl logs -n cloudflare-tunnel -l app=cloudflared` (connection status, errors), `kubectl rollout restart deployment cloudflared -n cloudflare-tunnel` (force a fresh reconnect if the tunnel ever shows unhealthy in the dashboard). Remember `control` is tainted, so like everything else it'll only ever schedule onto a worker.
-
-## Working agreement
-
-**Keep this doc lean**: record durable current-state facts (what's live, how it's configured, how to operate and troubleshoot it) — not a log of what was tested and when. If something needs re-verifying, re-check live state rather than trusting a stale historical note.
