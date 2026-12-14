@@ -154,7 +154,7 @@ def summary(series):
 
 
 def is_telling(label):
-    return not (label.startswith(('__', 'instrumentation_', 'telemetry_')) or label.endswith('_uid'))
+    return not (label.startswith(('__', 'host_arch', 'instrumentation_', 'os_', 'process_', 'telemetry_')) or label.endswith('_uid'))
 
 
 def sql(args):
