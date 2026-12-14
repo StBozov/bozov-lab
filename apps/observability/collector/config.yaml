@@ -1,0 +1,52 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  basic_auth/openobserve:
+    client_auth:
+      username: "${env:ZO_ROOT_USER_EMAIL}"
+      password: "${env:ZO_ROOT_USER_PASSWORD}"
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  otlp/browser:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4319
+        traces_url_path: /otlp/v1/traces
+        logs_url_path: /otlp/v1/logs
+        metrics_url_path: /otlp/v1/metrics
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+exporters:
+  otlp_http/openobserve:
+    endpoint: http://observability-openobserve:5080/api/default
+    auth:
+      authenticator: basic_auth/openobserve
+    sending_queue:
+      batch: {}
+
+service:
+  extensions: [health_check, basic_auth/openobserve]
+  pipelines:
+    traces:
+      receivers: [otlp, otlp/browser]
+      processors: [memory_limiter]
+      exporters: [otlp_http/openobserve]
+    metrics:
+      receivers: [otlp, otlp/browser]
+      processors: [memory_limiter]
+      exporters: [otlp_http/openobserve]
+    logs:
+      receivers: [otlp, otlp/browser]
+      processors: [memory_limiter]
+      exporters: [otlp_http/openobserve]

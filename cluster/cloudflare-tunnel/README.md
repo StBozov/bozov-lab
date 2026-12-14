@@ -6,7 +6,7 @@ How cluster services get exposed to the public internet. Cluster overview: [`../
 
 - **Domain**: `bozov-lab.com`, registered via Cloudflare Registrar (WHOIS Privacy, DNSSEC, Email Forwarding included). On Cloudflare's own DNS.
 - **Tunnel**: named tunnel `bozov-lab`, reconnecting by itself after a power cycle.
-- **Routes**: `crossly.bozov-lab.com` → Traefik (see [`apps/crossly`](../../apps/crossly/README.md)), and `test.bozov-lab.com` → a minimal `nginx` placeholder app (namespace `tunnel-test`, Deployment/Service both named `hello`). The test route is kept intentionally as a standing proof-of-life for the tunnel — don't delete it without replacing its route. Follow "Walkthrough" below to add a real app's route alongside them.
+- **Routes**: `crossly.bozov-lab.com` → Traefik (see [`apps/crossly`](../../apps/crossly/README.md)), `observe.bozov-lab.com` → Traefik (see [`apps/observability`](../../apps/observability/README.md)), and `test.bozov-lab.com` → a minimal `nginx` placeholder app (namespace `tunnel-test`, Deployment/Service both named `hello`). The test route is kept intentionally as a standing proof-of-life for the tunnel — don't delete it without replacing its route. Follow "Walkthrough" below to add a real app's route alongside them.
 
 ## Why Cloudflare Tunnel (not a router port-forward)
 
@@ -87,6 +87,8 @@ Deploying the app itself (namespace, quota, network policy, Service and Ingress,
 4. Save.
 
 ### Verify
+
+Do not look up or open a new hostname before its route is saved: DNS servers on the way remember "no such name" for up to 30 minutes. A browser set to use Cloudflare's secure DNS skips that memory.
 
 `curl -s -o /dev/null -w '%{http_code}\n' https://<app>.bozov-lab.com/` — expect `200`.
 

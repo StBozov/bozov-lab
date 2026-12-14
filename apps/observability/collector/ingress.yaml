@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: observability-collector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-collector
+    app.kubernetes.io/part-of: observability
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: crossly.bozov-lab.com
+      http:
+        paths:
+          - path: /otlp/v1/traces
+            pathType: Exact
+            backend:
+              service:
+                name: observability-collector
+                port:
+                  name: otlp-browser
+          - path: /otlp/v1/logs
+            pathType: Exact
+            backend:
+              service:
+                name: observability-collector
+                port:
+                  name: otlp-browser
+          - path: /otlp/v1/metrics
+            pathType: Exact
+            backend:
+              service:
+                name: observability-collector
+                port:
+                  name: otlp-browser

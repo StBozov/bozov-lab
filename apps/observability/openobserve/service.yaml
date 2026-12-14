@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: observability-openobserve
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-openobserve
+    app.kubernetes.io/part-of: observability
+spec:
+  selector:
+    app.kubernetes.io/name: observability-openobserve
+  ports:
+    - name: http
+      port: 5080
+      targetPort: http

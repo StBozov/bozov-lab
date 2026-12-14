@@ -13,6 +13,8 @@ Read what matches the task, not everything. Before changing anything in a folder
 | Which apps and components exist, names, hostnames, resource budget | [`apps/registry.md`](apps/registry.md) |
 | Add or change an app or a component, and how to document it | [`apps/README.md`](apps/README.md) |
 | Crossly on this cluster | [`apps/crossly/README.md`](apps/crossly/README.md) |
+| Logs, traces and metrics | [`apps/observability/README.md`](apps/observability/README.md) |
+| Signing in to OpenObserve (`observe.bozov-lab.com`) | [`apps/observability/openobserve/README.md`](apps/observability/openobserve/README.md) |
 | Hardware, network, SSH, power management, rebuilding | [`cluster/README.md`](cluster/README.md) |
 | Storage, cluster UI, ingress | `cluster/longhorn`, `cluster/headlamp`, `cluster/traefik` |
 | Public access, Cloudflare Tunnel, adding a route | [`cluster/cloudflare-tunnel/README.md`](cluster/cloudflare-tunnel/README.md) |

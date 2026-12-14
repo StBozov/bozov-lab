@@ -2,7 +2,7 @@
 
 One row per app. Check it before choosing a name, hostname, port or quota, and change it in the same commit as the app. Numbers are what was measured when the budget was set; re-check live state before relying on them.
 
-**Last confirmed against the live cluster: 2026-12-04** (update it whenever the live state is checked and the table still matches).
+**Last confirmed against the live cluster: 2026-12-14** (update it whenever the live state is checked and the table still matches).
 
 ## Capacity
 
@@ -28,7 +28,8 @@ This table is the single source for every app's quota. An app's own `README.md` 
 | Platform | live | `longhorn-system`, `kube-system`, `cloudflare-tunnel`, `flux-system` | none (admin UIs on NodePorts) | 30219 (Longhorn), 30519 (Headlamp) | reserve 2.5 | reserve 6 GiB | n/a | n/a | n/a | `cluster/README.md` |
 | Tunnel test page | live | `tunnel-test` | `test.bozov-lab.com` | none | 0.005 / none | 16 MiB / none | none | n/a | n/a | `cluster/tunnel-test/README.md` |
 | Crossly | live | `crossly` | `crossly.bozov-lab.com` | none | 2 / 4 | 4 GiB / 8 GiB | 20 GiB in at most 6 PVCs; at most 30 pods | `apps/crossly` | `ui`, `preferences` | `apps/crossly/README.md` |
-| **Unallocated** | | | | | about 3.3 | about 20 GiB | about 370 GB | | | |
+| Telemetry | live | `observability` | `observe.bozov-lab.com`, `crossly.bozov-lab.com/otlp` | none | 0.5 / 3 | 1 GiB / 3 GiB | 10 GiB in at most 2 PVCs; at most 10 pods | `apps/observability` | `collector`, `openobserve` | `apps/observability/README.md` |
+| **Unallocated** | | | | | about 2.8 | about 19 GiB | about 360 GB | | | |
 
 ## Adding a row
 

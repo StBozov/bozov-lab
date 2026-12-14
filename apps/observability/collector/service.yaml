@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: observability-collector
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-collector
+    app.kubernetes.io/part-of: observability
+spec:
+  selector:
+    app.kubernetes.io/name: observability-collector
+  ports:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: otlp-grpc
+    - name: otlp-http
+      port: 4318
+      targetPort: otlp-http
+    - name: otlp-browser
+      port: 4319
+      targetPort: otlp-browser

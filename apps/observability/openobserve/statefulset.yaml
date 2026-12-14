@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: observability-openobserve
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-openobserve
+    app.kubernetes.io/part-of: observability
+spec:
+  serviceName: observability-openobserve
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: observability-openobserve
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: observability-openobserve
+        app.kubernetes.io/part-of: observability
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: openobserve
+          image: public.ecr.aws/zinclabs/openobserve:v1.2.0@sha256:896361d533cac56ef346d940b1ddd6664e04d5f9606bd80b4a2e28069a33020e
+          ports:
+            - name: http
+              containerPort: 5080
+          env:
+            - name: ZO_DATA_DIR
+              value: /data
+            - name: ZO_TELEMETRY
+              value: "false"
+            - name: ZO_COMPACT_DATA_RETENTION_DAYS
+              value: "14"
+          envFrom:
+            - secretRef:
+                name: openobserve-root
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 10Gi

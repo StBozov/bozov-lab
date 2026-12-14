@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: observability-openobserve
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: observability-openobserve
+    app.kubernetes.io/part-of: observability
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: observe.bozov-lab.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: observability-openobserve
+                port:
+                  name: http
