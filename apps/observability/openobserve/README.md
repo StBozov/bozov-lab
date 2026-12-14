@@ -5,7 +5,7 @@ Stores logs, traces and metrics and shows them in a web UI. One pod with one Lon
 ## Files
 
 - `statefulset.yaml`, `service.yaml`: the workload, its volume and its address.
-- `ingress.yaml`: routes `observe.bozov-lab.com` to the web UI.
+- `ingress.yaml`: routes `observe.bozov-lab.com` to the web UI. Traefik does not trace it, so looking at telemetry does not create more.
 - `networkpolicy.yaml`: the allowed flows.
 
 ## Network

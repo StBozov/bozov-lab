@@ -1,12 +1,13 @@
 # Telemetry on the lab
 
-Logs, traces and metrics for every app on the cluster. Apps send OpenTelemetry data to the Collector, and the Collector pushes it to OpenObserve.
+Logs, traces and metrics for every app on the cluster. Apps and [Traefik](../../cluster/traefik/README.md) send OpenTelemetry data to the Collector, and the Collector pushes it to OpenObserve.
 
 ## Components
 
 | Component | What it is | Docs |
 |---|---|---|
 | `collector` | OpenTelemetry Collector, the only address apps send to | [`collector/README.md`](collector/README.md) |
+| `cluster-metrics` | Reads CPU, memory and state of nodes and pods | [`cluster-metrics/README.md`](cluster-metrics/README.md) |
 | `openobserve` | Stores the data and shows it in a web UI | [`openobserve/README.md`](openobserve/README.md) |
 
 ## Shared by all components

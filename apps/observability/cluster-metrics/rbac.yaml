@@ -1,0 +1,37 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: observability-cluster-metrics
+  labels:
+    app.kubernetes.io/part-of: observability
+rules:
+  - apiGroups: [""]
+    resources: [nodes, nodes/status, pods, pods/status, namespaces, namespaces/status, services, resourcequotas, replicationcontrollers, replicationcontrollers/status]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [nodes/stats]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [daemonsets, deployments, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: observability-cluster-metrics
+  labels:
+    app.kubernetes.io/part-of: observability
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: observability-cluster-metrics
+subjects:
+  - kind: ServiceAccount
+    name: observability-cluster-metrics
+    namespace: observability

@@ -6,6 +6,8 @@ metadata:
   labels:
     app.kubernetes.io/name: observability-collector
     app.kubernetes.io/part-of: observability
+  annotations:
+    traefik.ingress.kubernetes.io/router.observability.tracing: "false"
 spec:
   ingressClassName: traefik
   rules:

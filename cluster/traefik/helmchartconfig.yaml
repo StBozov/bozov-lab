@@ -22,3 +22,16 @@ spec:
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
+    tracing:
+      otlp:
+        enabled: true
+        http:
+          enabled: true
+          endpoint: http://observability-collector.observability.svc.cluster.local:4318/v1/traces
+    metrics:
+      otlp:
+        enabled: true
+        pushInterval: 60s
+        http:
+          enabled: true
+          endpoint: http://observability-collector.observability.svc.cluster.local:4318/v1/metrics

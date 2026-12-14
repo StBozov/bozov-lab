@@ -5,10 +5,10 @@ metadata:
   namespace: observability
 spec:
   hard:
-    requests.cpu: 500m
+    requests.cpu: 600m
     requests.memory: 1Gi
-    limits.cpu: "3"
-    limits.memory: 3Gi
+    limits.cpu: 3500m
+    limits.memory: 3584Mi
     requests.storage: 10Gi
     persistentvolumeclaims: "2"
     pods: "10"

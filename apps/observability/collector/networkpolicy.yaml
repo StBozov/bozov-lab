@@ -58,4 +58,6 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - protocol: TCP
+          port: 4318
+        - protocol: TCP
           port: 4319

@@ -1,0 +1,40 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  k8s_observer:
+    auth_type: serviceAccount
+    observe_pods: false
+    observe_nodes: true
+
+receivers:
+  k8s_cluster:
+    auth_type: serviceAccount
+    collection_interval: 60s
+  receiver_creator:
+    watch_observers: [k8s_observer]
+    receivers:
+      kubeletstats:
+        rule: type == "k8s.node"
+        config:
+          auth_type: serviceAccount
+          collection_interval: 60s
+          endpoint: "`endpoint`:`kubelet_endpoint_port`"
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+exporters:
+  otlp_http:
+    endpoint: http://observability-collector:4318
+
+service:
+  extensions: [health_check, k8s_observer]
+  pipelines:
+    metrics:
+      receivers: [k8s_cluster, receiver_creator]
+      processors: [memory_limiter]
+      exporters: [otlp_http]
