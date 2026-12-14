@@ -22,3 +22,14 @@ spec:
         - op: replace
           path: /spec/rules/0/host
           value: crossly.bozov-lab.com
+    - target:
+        kind: ConfigMap
+        name: crossly-preferences
+      patch: |-
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: crossly-preferences
+        data:
+          OTEL_SDK_DISABLED: "false"
+          OTEL_EXPORTER_OTLP_ENDPOINT: http://observability-collector.observability.svc.cluster.local:4318

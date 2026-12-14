@@ -5,7 +5,7 @@ The preferences service and its own Postgres. Product source and the service's m
 ## Files
 
 - `ocirepository.yaml`: follows `ghcr.io/textyly/crossly-preferences-manifests`.
-- `flux-kustomization.yaml`: applies the service (both objects are named `crossly-preferences`) and sets the host on every Ingress in the artifact.
+- `flux-kustomization.yaml`: applies the service (both objects are named `crossly-preferences`), sets the host on every Ingress in the artifact and turns telemetry on.
 - `postgres.yaml`: StatefulSet `crossly-preferences-postgres`, one replica, one Longhorn volume. Applied by hand, never through Flux: pruning could delete the database and its data.
 - `networkpolicy.yaml`: the allowed flows.
 
@@ -14,6 +14,7 @@ The preferences service and its own Postgres. Product source and the service's m
 - Traefik to the service on port 8080.
 - The service to its database on port 5432; the database accepts only the service.
 - The service may call Auth (`crossly-auth`, port 8080).
+- The service sends its telemetry to the [Collector](../../observability/collector/README.md) on port 4318.
 
 Until Auth is deployed, `/api/v1/preferences` answers 401 without a session and 503 with one.
 
