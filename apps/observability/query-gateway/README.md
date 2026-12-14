@@ -24,7 +24,10 @@ python apps/observability/query-gateway/query.py logs --service crossly-preferen
 python apps/observability/query-gateway/query.py metrics memory
 python apps/observability/query-gateway/query.py promql 'container_memory_working_set{k8s_namespace_name="crossly"}'
 python apps/observability/query-gateway/query.py sql traces 'SELECT service_name, count(*) FROM "default" GROUP BY service_name'
+python apps/observability/query-gateway/query.py sql metrics 'SELECT * FROM "container_memory_working_set"'
 ```
+
+In SQL, logs and traces are each in a table named `default`, and every metric is a table of its own name.
 
 Start with `errors`, then follow a `trace_id` with `trace`. Times are UTC, and span durations are milliseconds.
 

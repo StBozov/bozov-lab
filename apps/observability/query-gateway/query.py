@@ -103,12 +103,18 @@ def errors(args):
     return [log_line(row) for row in failed_logs] + [span_line(row) for row in failed_spans]
 
 
+def logs_carry(field):
+    streams = send(f'{API}/streams?type=logs&fetchSchema=true')['list']
+    return any(column['name'] == field
+               for stream in streams if stream['name'] == 'default'
+               for column in stream.get('schema', []))
+
+
 def trace(args):
     condition = [f'trace_id = {quoted(args.trace_id)}']
     spans = newest('traces', condition, args.since, args.limit)
-    written = newest('logs', [], args.since, 1000) if spans else []
-    lines = [log_line(row) for row in reversed(written) if row.get('trace_id') == args.trace_id]
-    return as_tree(spans) + lines
+    written = newest('logs', condition, args.since, args.limit) if logs_carry('trace_id') else []
+    return as_tree(spans) + [log_line(row) for row in reversed(written)]
 
 
 def as_tree(spans):
@@ -174,7 +180,7 @@ def arguments():
     command(trace, 'every step and log line of one trace', since='24h').add_argument('trace_id')
     command(metrics, 'names of the stored metrics').add_argument('contains', nargs='?', default='')
     command(promql, 'a PromQL expression: last, min and max of each series').add_argument('expression')
-    own = command(sql, 'your own SQL over the "default" stream')
+    own = command(sql, 'your own SQL: logs and traces are in "default", each metric is a table named after it')
     own.add_argument('kind', choices=['logs', 'traces', 'metrics'])
     own.add_argument('statement')
 
