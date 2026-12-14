@@ -18,7 +18,7 @@ Logs, traces and metrics for every app on the cluster. Apps and [Traefik](../../
 | Public address | `observe.bozov-lab.com` for the OpenObserve UI, protected by its own sign-in only. The Collector accepts browser data, unprotected, on `crossly.bozov-lab.com/otlp` |
 | Delivery | Applied by hand, not through Flux: `kubectl apply -k apps/observability` |
 | Network | Default-deny for ingress and egress, plus DNS. Each component adds only its own flows |
-| Secrets | `openobserve-root`, keys `ZO_ROOT_USER_EMAIL` and `ZO_ROOT_USER_PASSWORD`: the OpenObserve sign-in, used by both components. Created before the pods can start |
+| Secrets | `openobserve-root`, keys `ZO_ROOT_USER_EMAIL` and `ZO_ROOT_USER_PASSWORD`: the OpenObserve sign-in, used by the Collector and OpenObserve. Created before the pods can start |
 | Quota | See [`apps/registry.md`](../registry.md) |
 
 Create the Secret. The password is generated on `control` and never shown (PowerShell):
@@ -28,6 +28,18 @@ ssh control 'kubectl -n observability create secret generic openobserve-root --f
 ```
 
 How to sign in: [`openobserve/README.md`](openobserve/README.md).
+
+## Sending telemetry from an app
+
+Three things, each with a working example in Crossly Preferences:
+
+| Step | Where | Example |
+|---|---|---|
+| Let the app's namespace in: add it beside `crossly` in the Collector's rule. This is the one change an app makes outside its own folder | [`collector/networkpolicy.yaml`](collector/networkpolicy.yaml) | `allow-crossly-to-collector` |
+| Let the app out, to the Collector's port 4318 | the component's `networkpolicy.yaml` | [`preferences/networkpolicy.yaml`](../crossly/preferences/networkpolicy.yaml) |
+| Turn telemetry on and give the Collector's address | the component's `flux-kustomization.yaml` or deployment | [`preferences/flux-kustomization.yaml`](../crossly/preferences/flux-kustomization.yaml) |
+
+The app must also set `OTEL_SERVICE_NAME`, the name it shows under. Pod CPU and memory, and requests through Traefik, are recorded for every app without any of this.
 
 ## Check
 

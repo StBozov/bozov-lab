@@ -25,7 +25,7 @@ Several apps share this cluster. These rules keep them apart. Before choosing a 
 3. Create `apps/<app>/` with `namespace.yaml` (label `app.kubernetes.io/part-of: <app>`), `resourcequota.yaml`, `limitrange.yaml`, `networkpolicy.yaml` (default-deny and DNS) and the shared Flux permissions (`serviceaccount.yaml`, `role.yaml`, `rolebinding.yaml`). Give each service its own folder `apps/<app>/<service>/` with a `kustomization.yaml`, its `networkpolicy.yaml`, `ocirepository.yaml`, `flux-kustomization.yaml` and, if it has one, its database. List the files and the service folders in `apps/<app>/kustomization.yaml` and apply that by hand.
 4. Show the rendered manifests and a server-side dry run (`kubectl apply --dry-run=server`) before applying anything live.
 5. Apply, confirm the pods are Ready, and check the namespace events for warnings. Then prove the network policy really enforces: a pod that is not allowed must fail to reach the app, since a policy that is not enforced looks the same as one that is. Test with pods that have been running for at least 20 seconds, because the policy controller programs a new pod's firewall a moment after it starts, and until then it can reach anything. Include a control in a namespace without policies, so a blocked request means the policy and not a broken network.
-6. Add the Cloudflare route, and verify it with `curl -I https://<hostname>/`.
+6. Add the Cloudflare route, and verify it with `curl -I https://<hostname>/`. If the app sends telemetry, follow [`observability/README.md`](observability/README.md).
 7. Write the `README.md` files (see "Documenting an app") and add a row for the app to the table in `AGENTS.md`.
 8. Commit following the git workflow in `AGENTS.md`.
 
