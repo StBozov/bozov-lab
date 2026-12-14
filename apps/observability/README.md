@@ -9,6 +9,7 @@ Logs, traces and metrics for every app on the cluster. Apps and [Traefik](../../
 | `collector` | OpenTelemetry Collector, the only address apps send to | [`collector/README.md`](collector/README.md) |
 | `cluster-metrics` | Reads CPU, memory and state of nodes and pods | [`cluster-metrics/README.md`](cluster-metrics/README.md) |
 | `openobserve` | Stores the data and shows it in a web UI | [`openobserve/README.md`](openobserve/README.md) |
+| `query-gateway` | Lets AI assistants search it from the command line | [`query-gateway/README.md`](query-gateway/README.md) |
 
 ## Shared by all components
 
@@ -18,7 +19,7 @@ Logs, traces and metrics for every app on the cluster. Apps and [Traefik](../../
 | Public address | `observe.bozov-lab.com` for the OpenObserve UI, protected by its own sign-in only. The Collector accepts browser data, unprotected, on `crossly.bozov-lab.com/otlp` |
 | Delivery | Applied by hand, not through Flux: `kubectl apply -k apps/observability` |
 | Network | Default-deny for ingress and egress, plus DNS. Each component adds only its own flows |
-| Secrets | `openobserve-root`, keys `ZO_ROOT_USER_EMAIL` and `ZO_ROOT_USER_PASSWORD`: the OpenObserve sign-in, used by the Collector and OpenObserve. Created before the pods can start |
+| Secrets | `openobserve-root`, keys `ZO_ROOT_USER_EMAIL` and `ZO_ROOT_USER_PASSWORD`: the OpenObserve sign-in, used by the Collector, OpenObserve and the query gateway. Created before the pods can start |
 | Quota | See [`apps/registry.md`](../registry.md) |
 
 Create the Secret. The password is generated on `control` and never shown (PowerShell):

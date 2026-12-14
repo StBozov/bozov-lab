@@ -10,7 +10,7 @@ Stores logs, traces and metrics and shows them in a web UI. One pod with one Lon
 
 ## Network
 
-- The Collector and Traefik to port 5080. Nothing else in the cluster reaches it.
+- The Collector, Traefik and the [query gateway](../query-gateway/README.md) to port 5080. Nothing else in the cluster reaches it.
 
 The public route for `observe.bozov-lab.com` is made in the Cloudflare dashboard. It has no Cloudflare Access application in front, so one password is all that protects the logs: add one before real logs are stored. The hostname is shorter than the `<app>.bozov-lab.com` rule.
 
