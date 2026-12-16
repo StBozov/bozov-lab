@@ -13,12 +13,12 @@ The sign-in service and its own Postgres. Product source and the service's manif
 
 ## Network
 
-- Traefik and Preferences to the service on port 8080.
+- Traefik, Preferences and Patterns to the service on port 8080.
 - The service to its database on port 5432; the database accepts only the service and the backup.
 - The service to the [Collector](../../observability/collector/README.md) on port 4318.
 - The service to the internet on port 443, for Google sign-in.
 
-`/api/v1/auth/validate` has no public route: Preferences reaches it inside the cluster.
+`/api/v1/auth/validate` has no public route: the other services reach it inside the cluster.
 
 ## Data and secrets
 

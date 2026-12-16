@@ -11,12 +11,7 @@ Crossly is an open-source cross-stitch pattern editor. This folder documents onl
 | `ui` | The web editor | [`ui/README.md`](ui/README.md) |
 | `preferences` | Preferences service and its Postgres | [`preferences/README.md`](preferences/README.md) |
 | `auth` | Sign-in service, its Postgres and its backup | [`auth/README.md`](auth/README.md) |
-
-Not deployed yet. Each needs its own folder here:
-
-| Service | Needs on the lab |
-|---|---|
-| Patterns | Its own MongoDB (the official image runs on the Pi 5's arm64 CPUs); Secrets; network rules; Flux wiring |
+| `patterns` | Patterns service and its MongoDB | [`patterns/README.md`](patterns/README.md) |
 
 ## Shared by all components
 
@@ -24,7 +19,7 @@ Not deployed yet. Each needs its own folder here:
 |---|---|
 | Namespace | `crossly`. Pod Security enforces `baseline` and only warns and audits `restricted`; every current workload, Postgres included, meets `restricted` |
 | Public address | `https://crossly.bozov-lab.com`. No email is set up for this domain, so wherever a contact address is required use an existing mailbox |
-| Routing | Cloudflare route to `http://traefik.kube-system.svc.cluster.local:80`, then each service's Ingress. Traefik sends the public `/api/v1/auth/` paths to Auth, `/api/v1/preferences` to Preferences, `/otlp` to the [telemetry Collector](../observability/README.md) and everything else to the UI. The product manifests default to host `crossly.localhost`; each Flux Kustomization patches it to `crossly.bozov-lab.com` |
+| Routing | Cloudflare route to `http://traefik.kube-system.svc.cluster.local:80`, then each service's Ingress. Traefik sends the public `/api/v1/auth/` paths to Auth, `/api/v1/preferences` to Preferences, `/api/v1/patterns` to Patterns, `/otlp` to the [telemetry Collector](../observability/README.md) and everything else to the UI. The product manifests default to host `crossly.localhost`; each Flux Kustomization patches it to `crossly.bozov-lab.com` |
 | Delivery | One `OCIRepository` and one `Kustomization` per service, following `ghcr.io/textyly/crossly-<service>-manifests`, tag `main`, every 2 minutes, anonymously. Applied as ServiceAccount `flux-apply` with prune and health wait on. A merge to the service's `main` goes live within a few minutes |
 | Images | `ghcr.io/textyly/crossly-<service>`, public, tagged `main-<short-sha>-<unix-timestamp>` |
 | Network | Default-deny for ingress and egress, plus DNS. Each component adds only its own flows |

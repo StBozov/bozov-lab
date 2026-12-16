@@ -12,3 +12,4 @@ resources:
   - ui
   - auth
   - preferences
+  - patterns

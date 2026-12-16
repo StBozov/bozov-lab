@@ -42,6 +42,25 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: allow-patterns-to-auth
+  namespace: crossly
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: crossly-auth
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: crossly-patterns
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   name: allow-auth-egress
   namespace: crossly
 spec:
