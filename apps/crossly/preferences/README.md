@@ -16,7 +16,7 @@ The preferences service and its own Postgres. Product source and the service's m
 - The service may call Auth (`crossly-auth`, port 8080).
 - The service sends its telemetry to the [Collector](../../observability/collector/README.md) on port 4318.
 
-Until Auth is deployed, `/api/v1/preferences` answers 401 without a session and 503 with one.
+`/api/v1/preferences` answers 401 without a valid session from [Auth](../auth/README.md), and 503 when Auth cannot be reached.
 
 ## Data and secrets
 

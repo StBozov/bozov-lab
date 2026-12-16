@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crossly-auth-postgres-init
+  namespace: crossly
+  labels:
+    app.kubernetes.io/name: crossly-auth-postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: crossly
+data:
+  create-app-user.sh: |
+    psql -v ON_ERROR_STOP=1 -v app_password="$AUTH_PASSWORD" --username "$POSTGRES_USER" --dbname postgres <<'SQL'
+    CREATE ROLE auth LOGIN PASSWORD :'app_password';
+    CREATE DATABASE auth OWNER auth;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crossly-auth-postgres
+  namespace: crossly
+  labels:
+    app.kubernetes.io/name: crossly-auth-postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: crossly
+spec:
+  selector:
+    app.kubernetes.io/name: crossly-auth-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: crossly-auth-postgres
+  namespace: crossly
+  labels:
+    app.kubernetes.io/name: crossly-auth-postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: crossly
+spec:
+  serviceName: crossly-auth-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: crossly-auth-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: crossly-auth-postgres
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: crossly
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: crossly-auth-postgres
+                  key: POSTGRES_PASSWORD
+            - name: AUTH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: crossly-auth-postgres
+                  key: AUTH_PASSWORD
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, postgres, -h, 127.0.0.1]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: [pg_isready, -U, postgres, -h, 127.0.0.1]
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: init
+          configMap:
+            name: crossly-auth-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
